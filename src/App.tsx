@@ -28,7 +28,60 @@ import {
 } from "./pages/categories";
 import { dataProvider } from "./providers/data";
 
+export const resources =
+  [
+    {
+      name: "blog_posts",
+      dataProviderName: "remote-gw",
+      list: "/remote-gateway/blog-posts",
+      create: "/remote-gateway/blog-posts/create",
+      edit: "/remote-gateway/blog-posts/edit/:id",
+      show: "/remote-gateway/blog-posts/show/:id",
+      meta: {
+        dataProviderName: "remote-gw",
+        canDelete: true,
+        parent: "remote-gateway",
+      },
+    },
+    {
+      name: "categories",
+      dataProviderName: "remote-gw",
+      list: "/remote-gateway/categories",
+      create: "/remote-gateway/categories/create",
+      edit: "/remote-gateway/categories/edit/:id",
+      show: "/remote-gateway/categories/show/:id",
+      meta: {
+        dataProviderName: "remote-gw",
+        parent: "remote-gateway",
+        canDelete: true,
+      },
+    },
+  ]
+
+export const useRoutes = () =>
+  [
+    <Route path="/remote-gateway">
+      <Route index element={<BlogPostList />} />
+      <Route path="blog-posts">
+        <Route index element={<BlogPostList />} />
+        <Route path="create" element={<BlogPostCreate />} />
+        <Route path="edit/:id" element={<BlogPostEdit />} />
+        <Route path="show/:id" element={<BlogPostShow />} />
+      </Route>
+      <Route path="categories">
+        <Route index element={<CategoryList />} />
+        <Route path="create" element={<CategoryCreate />} />
+        <Route path="edit/:id" element={<CategoryEdit />} />
+        <Route path="show/:id" element={<CategoryShow />} />
+      </Route>
+    </Route>,
+
+  ]
+
+
+
 function App() {
+  const routes = useRoutes();
   return (
     <BrowserRouter>
       <GitHubBanner />
@@ -36,31 +89,13 @@ function App() {
         <ThemeProvider>
           <DevtoolsProvider>
             <Refine
-              dataProvider={dataProvider}
+              dataProvider={{
+                'remote-gw': dataProvider,
+                default: dataProvider,
+              }}
               notificationProvider={useNotificationProvider()}
               routerProvider={routerProvider}
-              resources={[
-                {
-                  name: "blog_posts",
-                  list: "/blog-posts",
-                  create: "/blog-posts/create",
-                  edit: "/blog-posts/edit/:id",
-                  show: "/blog-posts/show/:id",
-                  meta: {
-                    canDelete: true,
-                  },
-                },
-                {
-                  name: "categories",
-                  list: "/categories",
-                  create: "/categories/create",
-                  edit: "/categories/edit/:id",
-                  show: "/categories/show/:id",
-                  meta: {
-                    canDelete: true,
-                  },
-                },
-              ]}
+              resources={resources}
               options={{
                 syncWithLocation: true,
                 warnWhenUnsavedChanges: true,
@@ -78,19 +113,8 @@ function App() {
                     index
                     element={<NavigateToResource resource="blog_posts" />}
                   />
-                  <Route path="/blog-posts">
-                    <Route index element={<BlogPostList />} />
-                    <Route path="create" element={<BlogPostCreate />} />
-                    <Route path="edit/:id" element={<BlogPostEdit />} />
-                    <Route path="show/:id" element={<BlogPostShow />} />
-                  </Route>
-                  <Route path="/categories">
-                    <Route index element={<CategoryList />} />
-                    <Route path="create" element={<CategoryCreate />} />
-                    <Route path="edit/:id" element={<CategoryEdit />} />
-                    <Route path="show/:id" element={<CategoryShow />} />
-                  </Route>
                   <Route path="*" element={<ErrorComponent />} />
+                  {routes}
                 </Route>
               </Routes>
 

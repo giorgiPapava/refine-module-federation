@@ -25,6 +25,7 @@ export const BlogPostList = () => {
     result: { data: categories },
     query: { isLoading: categoryIsLoading },
   } = useList({
+    dataProviderName: "remote-gw",
     resource: "categories",
     pagination: {
       currentPage: 1,
@@ -109,6 +110,7 @@ export const BlogPostList = () => {
   const table = useTable({
     columns,
     refineCoreProps: {
+      dataProviderName: "remote-gw",
       syncWithLocation: true,
     },
   });
